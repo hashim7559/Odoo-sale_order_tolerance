@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="view_picking_form_inherit_tolerance" model="ir.ui.view">
+        <field name="name">stock.picking.form.tolerance.inherit</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_uom_qty']" position="before">
+                <field name="tolerance"/>
+                <field name="picking_id"/>
+                <field name="sale_order_line_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
