@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="purchase_order_form_inherit_tolerance" model="ir.ui.view">
+        <field name="name">purchase.order.form.tolerance.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='product_qty']" position="after">
+                <field name="tolerance" invisible=""/>
+                <button type="object" name="demo" string="sudo"/>
+            </xpath>
+            <xpath expr="//form" position="inside">
+                <field name="sale_order_ids"/>
+                <button type="object" name="cbc" string="sudo"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -7,8 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='product_uom_qty']" position="before">
                 <field name="tolerance"/>
-                <field name="picking_id"/>
-                <field name="sale_order_line_id"/>
+<!--                <field name="picking_id"/>-->
             </xpath>
         </field>
     </record>

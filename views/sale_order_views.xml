@@ -7,6 +7,11 @@
         <field name="arch" type="xml">
             <xpath expr="//list[@name='sol_list']/field[@name='tax_ids']" position="after">
                 <field name="tolerance"/>
+                <button string="sudooo" type="object" name="cb"/>
+            </xpath>
+            <xpath expr="//form" position="inside">
+                <field name="purchase_order_id"/>
+                <button string="sudo" type="object" name="cbc"/>
             </xpath>
         </field>
     </record>
