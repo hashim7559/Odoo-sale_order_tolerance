@@ -7,6 +7,7 @@
             <form string="validation.">
                 <h1>Some product not have tolerance, <br/>Do you need to confirm this!</h1>
                 <field name="stock_picking_id" readonly="True"/>
+                <field name="purchase_order_id" readonly="True"/>
                 <footer>
                     <button name="confirm" type="object" string="Confirm"
                             class="btn-primary"/>

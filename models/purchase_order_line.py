@@ -1,36 +1,76 @@
 # -*- coding: utf-8 -*-
-from odoo import fields,models
+from odoo import fields,models,api
 class PurchaseOrderLine(models.Model):
+    '''
+    this class used to inherit purchase order line model to add the tolerance
+    fields it will computed based on sale order line tolerance.
+    '''
     _inherit = 'purchase.order.line'
 
     tolerance = fields.Integer(string='Tolerance',compute='_compute_tolerance',
                                store=True)
+    demand = fields.Integer()
+    @api.depends('order_id')
     def _compute_tolerance(self):
         for record in self:
-            # print(record.order_id,32434234)
-            # print(record.order_id.partner_id.tolerance,2131231231232)
-            record.tolerance = record.order_id.partner_id.tolerance
+            sale_order= record.order_id.sale_order_id
+            sale_order_line = sale_order.order_line
+            for order_line in sale_order_line:
+                if order_line.product_id.id == record.product_id.id:
+                    record.tolerance = order_line.tolerance
+                    record.demand = order_line.product_uom_qty
 
-    def demo(self):
-        for record in self:
-            print('sudoooo')
-            print(record.env['res.config.settings']._fields['replenish_on_order'])
-            print(record.sale_order_id,record.sale_line_id)
-            print(record.sale_line_id)
 
 class PurchaseOrder(models.Model):
+    '''
+    this class used to inherit purchase order model to add the sale order
+    related field and also inherit button confirm.
+    '''
     _inherit = 'purchase.order'
 
-    sale_order_ids = fields.Many2one(comodel_name='sale.order',compute='_compute_sale_order_ids',
-                                     store=True)
+    sale_order_id = fields.Many2one(comodel_name='sale.order',
+                                    compute='_compute_sale_order_id')
 
-    def _compute_sale_order_ids(self):
+    @api.depends('order_line')
+    def _compute_sale_order_id(self):
         for record in self:
-            print(record)
-            record.sale_order_ids = self.env['sale.order'].search([('purchase_order_id', '=', record)])
+            record.sale_order_id  = self.env['sale.order'].search(
+                [('purchase_order_id', 'in', record)])
 
-    def cbc(self):
-        for record in self:
-            print('sudoooo')
-            # print(self.sale_order_ids)
-            # print(self.sale_order_id)
+
+    def button_confirm(self):
+        '''
+        this function helps to check wether the between the tolerance if not in
+        between raise the wizard else not.
+        '''
+        if not self.env.context.get('from_wizard'):
+            count = 0
+
+            for record in self.order_line:
+                if record.tolerance:
+                    supply = record.product_qty
+                    demand = record.demand
+                    tolerance = record.tolerance
+                    highest = int(demand + tolerance)
+                    lowest = int(demand - tolerance)
+                    if supply not in range(lowest, highest):
+                        return {
+                            'type': 'ir.actions.act_window',
+                            'name': 'purchase validation',
+                            'res_model': 'wizard.stock.picking',
+                            'view_mode': 'form',
+                            'target': 'new',
+                            'context': {
+                                'default_purchase_order_id': self.id,
+                                'default_source':'purchase',
+                            }
+                        }
+                    else:
+                        count +=1
+                else:
+                    return super().button_confirm()
+
+            if count == len(self.order_line):
+                return super().button_confirm()
+        else:
+            return super().button_confirm()

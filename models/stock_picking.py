@@ -6,12 +6,10 @@ class StockPicking(models.Model):
 
     def button_validate(self):
         '''this function used to add extra info to the button validation'''
-        print("hello world")
 
         if not self.env.context.get('from_wizard'):
             count = 0
             for record in self.move_ids:
-                print("hi")
                 if record.tolerance:
                     demand = record.product_uom_qty
                     supply = record.quantity
@@ -26,17 +24,16 @@ class StockPicking(models.Model):
                             'target': 'new',
                             'context': {
                                 'default_stock_picking_id': self.id,
+                                'default_source':'delivery'
                             },
                         }
-                        print(result,43343434)
                         return result
                     else:
                         count += 1
+                else:
+                    return super().button_validate()
             if count:
                 if len(self.move_ids) == count:
-                    print('ok')
                     return super().button_validate()
         else:
-            print(self.env.context.get('from_wizard'))
-            print("ddddme", self)
             return super().button_validate()

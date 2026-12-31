@@ -5,6 +5,8 @@ class StockPicking(models.TransientModel):
     _name = 'wizard.stock.picking'
 
     stock_picking_id = fields.Many2one('stock.picking')
+    purchase_order_id = fields.Many2one('purchase.order')
+    source = fields.Char(string='Source')
 
     def confirm(self):
         '''
@@ -12,7 +14,12 @@ class StockPicking(models.TransientModel):
             the order. it calls the button_validate function.with_context
         '''
         print('confirmed')
-        return self.stock_picking_id.with_context(from_wizard=True).button_validate()
+        print(self.source)
+        if self.source == 'delivery':
+            return self.stock_picking_id.with_context(from_wizard=True).button_validate()
+        elif self.source == 'purchase':
+            return self.purchase_order_id.with_context(from_wizard=True).button_confirm()
+
 
     def reject(self):
         '''
